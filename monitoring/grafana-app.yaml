@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: grafana 
+  namespace: argocd
+spec:
+  project: default
+  source: 
+    repoURL: https://grafana.github.io/helm-charts
+    chart: grafana
+    targetRevision: "7.3.7"
+    helm:
+      values: |
+        service:
+          type: NodePort
+          nodePort: 32000
+        adminPassword: "admin123"
+        datasources:
+          datasources.yaml:
+            apiVersion: 1
+            datasources:
+              - name: Prometheus 
+                type: prometheus 
+                url: http://prometheus-stack-kube-prom-prometheus.monitoring.svc.cluster.local:9090
+                access: proxy
+                isDefault: true
+        dashboardProviders:
+          dashboardProviders.yaml:
+            apiVersion: 1
+            providers: 
+              - name: default
+                orgId: 1
+                folder: ''
+                type: file
+                disableDeletion: false 
+                options: 
+                  path: /var/lib/grafana/dashboards/default
+        dashboards: 
+          default: 
+            kubernetes:
+              gnetId: 315
+              revision: 1
+              datasource: Prometheus
