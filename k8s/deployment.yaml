@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-deployment
+  namespace: flask-app
+  labels:
+    app: flask
+spec:
+  replicas: 2
+  selector:
+     matchlabels:
+       app: flask
+  template:
+    metadata:
+      labels:
+        app: flask
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: 5000
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: flask
+          image: virupaksh98/flask-app:v1
+          ports: 
+            - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
